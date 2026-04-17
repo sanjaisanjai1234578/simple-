@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Digital Filter Lab</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(to right, #4facfe, #00f2fe);
+    text-align: center;
+    color: white;
+}
+.container {
+    background: white;
+    color: black;
+    padding: 20px;
+    border-radius: 10px;
+    width: 80%;
+    margin: auto;
+}
+input, select, button {
+    padding: 10px;
+    margin: 10px;
+}
+canvas {
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Digital Filter Simulation Lab</h1>
+
+<div class="container">
+
+<h2>Input Signal</h2>
+
+<label>Frequency:</label>
+<input type="number" id="freq" value="5">
+
+<label>Amplitude:</label>
+<input type="number" id="amp" value="1">
+
+<label>Filter Type:</label>
+<select id="filterType">
+    <option value="low">Low Pass</option>
+    <option value="high">High Pass</option>
+</select>
+
+<label>Cutoff:</label>
+<input type="number" id="cutoff" value="10">
+
+<br>
+<button onclick="applyFilter()">Apply Filter</button>
+
+<canvas id="chart"></canvas>
+
+</div>
+
+<script>
+let chart;
+
+function generateSignal(freq, amp) {
+    let data = [];
+    let labels = [];
+    for (let t = 0; t < 100; t++) {
+        let value = amp * Math.sin(2 * Math.PI * freq * t / 100);
+        data.push(value);
+        labels.push(t);
+    }
+    return { data, labels };
+}
+
+// Simple FIR Filters
+function lowPass(signal) {
+    let output = [];
+    for (let i = 0; i < signal.length; i++) {
+        let prev = signal[i - 1] || 0;
+        let next = signal[i + 1] || 0;
+        output.push((prev + signal[i] + next) / 3);
+    }
+    return output;
+}
+
+function highPass(signal) {
+    let output = [];
+    for (let i = 0; i < signal.length; i++) {
+        let prev = signal[i - 1] || 0;
+        output.push(signal[i] - prev);
+    }
+    return output;
+}
+
+function applyFilter() {
+    let freq = parseFloat(document.getElementById("freq").value);
+    let amp = parseFloat(document.getElementById("amp").value);
+    let type = document.getElementById("filterType").value;
+
+    let signal = generateSignal(freq, amp);
+
+    let filtered;
+    if (type === "low") {
+        filtered = lowPass(signal.data);
+    } else {
+        filtered = highPass(signal.data);
+    }
+
+    drawChart(signal.labels, signal.data, filtered);
+}
+
+function drawChart(labels, input, output) {
+    if (chart) chart.destroy();
+
+    chart = new Chart(document.getElementById("chart"), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: "Input Signal",
+                    data: input,
+                    borderWidth: 2
+                },
+                {
+                    label: "Filtered Output",
+                    data: output,
+                    borderWidth: 2
+                }
+            ]
+        }
+    });
+}
+
+// Initial load
+applyFilter();
+</script>
+
+</body>
+</html>
